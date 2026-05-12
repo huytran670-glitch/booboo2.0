@@ -338,9 +338,9 @@ class BacktestEngine:
             open_trade['exit_reason'] = 'end_of_data'
             self.pending_trades.append(open_trade)
 
+        trade_count = len(self.pending_trades)
         self._flush_trades()
-        trade_count = len(self.pending_trades) if self.pending_trades else 0
-        log.info("%s done: final balance $%.2f", coin, self.balance)
+        log.info("%s done: %d trades, final balance $%.2f", coin, trade_count, self.balance)
         return {'coin': coin, 'trades': trade_count, 'final_balance': self.balance}
 
     def simulate_batch(self, coins: list[str]) -> list[dict]:
