@@ -1,8 +1,9 @@
-import sqlite3, json, math
+import sqlite3, json, math, logging
 from datetime import datetime, timezone
 from collections import defaultdict
 
 CHARTJS_CDN = "https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"
+log = logging.getLogger(__name__)
 
 class Reporter:
     def __init__(self, db_path: str, output_path: str):
@@ -38,7 +39,7 @@ class Reporter:
         starting  = 1000.0
         final     = starting + total_pnl
         win_rate  = len(wins) / len(pnls) * 100 if pnls else 0
-        profit_factor = abs(sum(wins) / sum(losses)) if losses else float('inf')
+        profit_factor = abs(sum(wins) / sum(losses)) if losses else 999.0
 
         equity = starting
         peak   = starting
@@ -53,7 +54,9 @@ class Reporter:
 
         daily_groups = defaultdict(float)
         for t in trades:
-            d = datetime.fromtimestamp(t['entry_time'] / 1000, tz=timezone.utc).strftime('%Y-%m-%d')
+            if t['exit_time'] is None:
+                continue
+            d = datetime.fromtimestamp(t['exit_time'] / 1000, tz=timezone.utc).strftime('%Y-%m-%d')
             daily_groups[d] += (t['pnl'] or 0.0)
         daily_returns = list(daily_groups.values())
         if len(daily_returns) > 1:
@@ -151,7 +154,6 @@ class Reporter:
         trades   = self._load_trades()
         summary  = self._summary_stats(trades)
         equity   = self._equity_curve(trades)
-        monthly  = self._monthly_pnl(trades)
         signals  = self._signal_effectiveness(trades)
         exits    = self._exit_breakdown(trades)
         per_coin = self._per_coin_table(trades)
@@ -290,7 +292,7 @@ function sortTable(col) {{
 
         with open(self.output_path, 'w', encoding='utf-8') as f:
             f.write(html)
-        print(f"Report written to {self.output_path}")
+        log.info("Report written to %s", self.output_path)
 
 
 if __name__ == '__main__':

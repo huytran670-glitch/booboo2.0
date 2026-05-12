@@ -65,3 +65,16 @@ def test_reporter_includes_per_coin_table(tmp_path):
     assert 'Win Rate' in html or 'win_rate' in html.lower()
     assert 'BTC' in html
     assert 'ETH' in html
+
+def test_reporter_empty_db(tmp_path):
+    db_path  = str(tmp_path / "empty.db")
+    out_path = str(tmp_path / "report.html")
+    create_schema(db_path)
+    # No trades seeded
+
+    reporter = Reporter(db_path=db_path, output_path=out_path)
+    reporter.generate()  # must not raise
+
+    assert os.path.exists(out_path)
+    html = open(out_path).read()
+    assert '<html' in html
