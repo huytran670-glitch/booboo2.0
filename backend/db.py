@@ -3,7 +3,8 @@ import sqlite3
 
 def create_schema(db_path: str) -> None:
     conn = sqlite3.connect(db_path)
-    conn.executescript("""
+    try:
+        conn.executescript("""
         PRAGMA journal_mode=WAL;
 
         CREATE TABLE IF NOT EXISTS trades (
@@ -93,7 +94,8 @@ def create_schema(db_path: str) -> None:
             value   TEXT
         );
     """)
-    conn.close()
+    finally:
+        conn.close()
 
 
 def get_conn(db_path: str) -> sqlite3.Connection:

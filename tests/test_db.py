@@ -1,5 +1,5 @@
 # tests/test_db.py
-import sqlite3, sys, os, tempfile
+import sqlite3, sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from backend.db import create_schema
 
