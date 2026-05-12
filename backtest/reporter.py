@@ -96,19 +96,6 @@ class Reporter:
             points.append({'x': dt.strftime('%Y-%m-%d'), 'y': round(equity, 2)})
         return points
 
-    def _monthly_pnl(self, trades: list[dict]) -> dict:
-        data = defaultdict(lambda: defaultdict(float))
-        for t in trades:
-            dt    = datetime.fromtimestamp(t['entry_time'] / 1000, tz=timezone.utc)
-            month = dt.strftime('%Y-%m')
-            data[t['coin']][month] += (t['pnl'] or 0.0)
-        coin_counts = defaultdict(int)
-        for t in trades:
-            coin_counts[t['coin']] += 1
-        top_coins = sorted(coin_counts, key=coin_counts.get, reverse=True)[:20]
-        months    = sorted({datetime.fromtimestamp(t['entry_time']/1000, tz=timezone.utc).strftime('%Y-%m') for t in trades})
-        return {'coins': top_coins, 'months': months, 'data': {c: dict(data[c]) for c in top_coins}}
-
     def _signal_effectiveness(self, trades: list[dict]) -> list[dict]:
         signals = ['news_score', 'macro_score', 'trend_score', 'liq_score', 'funding_score']
         results = []
