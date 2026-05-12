@@ -159,8 +159,6 @@ class PaperEngine:
 
     def _close_trade(self, t: _Trade, price: float, reason: str, close_usd: float) -> dict:
         pnl = self._calc_pnl(t, price, close_usd)
-        self.balance += close_usd + pnl
-        del self._open_trades[t.coin]
         conn = sqlite3.connect(self.db_path)
         try:
             conn.execute(
@@ -170,6 +168,9 @@ class PaperEngine:
             conn.commit()
         finally:
             conn.close()
+        # Only mutate in-memory state after DB write succeeds
+        self.balance += close_usd + pnl
+        del self._open_trades[t.coin]
         log.info("closed %s %s @ %.4f reason=%s pnl=%.2f", t.side, t.coin, price, reason, pnl)
         return {'coin': t.coin, 'exit_reason': reason, 'price': price,
                 'pnl': pnl, 'trade_id': t.id}
