@@ -63,8 +63,8 @@ export function Scanner({ signals, selected, onSelect, openTrades = [] }: Props)
     return () => window.clearTimeout(id)
   }, [signals])
 
-  const longs      = signals.filter(s => s.decision === "long").length
-  const shorts     = signals.filter(s => s.decision === "short").length
+  const longs      = signals.filter(s => s.decision === "LONG").length
+  const shorts     = signals.filter(s => s.decision === "SHORT").length
   const hots       = signals.filter(s => Math.abs(s.composite) >= THRESHOLD).length
   const equities   = signals.filter(s => assetCategory(s.coin) === "equity").length
   const commodities= signals.filter(s => assetCategory(s.coin) === "commodity").length
@@ -83,8 +83,8 @@ export function Scanner({ signals, selected, onSelect, openTrades = [] }: Props)
   const filtered = signals
     .filter(s => s.coin.toLowerCase().includes(search.toLowerCase()))
     .filter(s => {
-      if (tab === "long")      return s.decision === "long"
-      if (tab === "short")     return s.decision === "short"
+      if (tab === "long")      return s.decision === "LONG"
+      if (tab === "short")     return s.decision === "SHORT"
       if (tab === "hot")       return Math.abs(s.composite) >= THRESHOLD
       if (tab === "equity")    return assetCategory(s.coin) === "equity"
       if (tab === "commodity") return assetCategory(s.coin) === "commodity"
@@ -168,8 +168,8 @@ export function Scanner({ signals, selected, onSelect, openTrades = [] }: Props)
       {/* Coin list */}
       <div className="overflow-y-auto flex-1 max-h-[520px]">
         {filtered.map((s) => {
-          const isLong    = s.decision === "long"
-          const isShort   = s.decision === "short"
+          const isLong    = s.decision === "LONG"
+          const isShort   = s.decision === "SHORT"
           const isActive  = selected === s.coin
           const hasPos    = openTrades.includes(s.coin)
           return (

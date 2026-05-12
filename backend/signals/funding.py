@@ -13,12 +13,12 @@ def funding_signal(coin: str, db: sqlite3.Connection) -> float:
     High negative funding = crowded shorts = bullish (returns positive).
     """
     row = db.execute(
-        "SELECT rate FROM funding_rates WHERE coin=? ORDER BY fetched_at DESC LIMIT 1",
+        "SELECT funding FROM funding_rates WHERE coin=? ORDER BY fetched_at DESC LIMIT 1",
         (coin,),
     ).fetchone()
     if not row:
         return 0.0
-    return max(-1.0, min(1.0, -row["rate"] / NORMALIZATION))
+    return max(-1.0, min(1.0, -row["funding"] / NORMALIZATION))
 
 
 class FundingFetcher:
@@ -26,7 +26,7 @@ class FundingFetcher:
         self.db = db
 
     async def fetch(self) -> None:
-        from hyperliquid import fetch_meta_and_ctxs
+        from backend.hyperliquid import fetch_meta_and_ctxs
         universe, ctxs = await fetch_meta_and_ctxs()
         for i, ctx in enumerate(ctxs):
             if i >= len(universe):
@@ -36,7 +36,7 @@ class FundingFetcher:
             mark_px  = float(ctx.get("markPx",  0))
             oracle_px = float(ctx.get("oraclePx", 0))
             self.db.execute(
-                "INSERT INTO funding_rates (coin, rate, mark_px, oracle_px) VALUES (?, ?, ?, ?)",
+                "INSERT INTO funding_rates (coin, funding, mark_px, oracle_px) VALUES (?, ?, ?, ?)",
                 (coin, rate, mark_px, oracle_px),
             )
         self.db.commit()

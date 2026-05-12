@@ -53,11 +53,10 @@ class NewsFetcher:
             data = resp.json()
         entry = data["data"][0]
         value = int(entry["value"])
-        label = entry["value_classification"]
         score = _fng_to_score(value)
         self.db.execute(
-            "INSERT INTO market_news (sentiment_label, score) VALUES (?, ?)",
-            (label, score),
+            "INSERT INTO market_news (score) VALUES (?)",
+            (score,),
         )
         self.db.commit()
         self.db.execute(

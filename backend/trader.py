@@ -48,7 +48,7 @@ class Trader:
                     composite, decision = agent.compute(self._prices)
                     signals[coin] = (composite, decision)
                     self._record_signal(coin, composite, decision, agent)
-                self._orch.tick(signals, self._prices)
+                self._orch.tick(signals, self._prices, self._agents)
             except asyncio.CancelledError:
                 break
             except Exception as exc:

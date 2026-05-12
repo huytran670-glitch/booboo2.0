@@ -40,7 +40,7 @@ def macro_signal(db: sqlite3.Connection, coin: str = "") -> float:
     """Returns [-1, 1]. Uses per-asset-category macro snapshot."""
     category = asset_category(coin) if coin else "crypto"
     row = db.execute(
-        "SELECT composite FROM macro_snapshots WHERE btc_signal=? ORDER BY created_at DESC LIMIT 1",
+        "SELECT composite FROM macro_snapshots WHERE coin=? ORDER BY created_at DESC LIMIT 1",
         (category,),
     ).fetchone()
     if row:
@@ -59,7 +59,7 @@ class MacroFetcher:
         self.db = db
 
     async def _fetch_one(self, proxy_coin: str, category: str) -> None:
-        from hyperliquid import fetch_candles
+        from backend.hyperliquid import fetch_candles
         try:
             candles = await fetch_candles(proxy_coin, "1d", 35)
             if not candles:
@@ -75,7 +75,7 @@ class MacroFetcher:
             score  = max(-1.0, min(1.0, score))
 
             self.db.execute(
-                "INSERT INTO macro_snapshots (btc_signal, composite) VALUES (?, ?)",
+                "INSERT INTO macro_snapshots (coin, composite) VALUES (?, ?)",
                 (category, score),
             )
             self.db.commit()

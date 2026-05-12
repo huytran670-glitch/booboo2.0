@@ -127,8 +127,8 @@ export function CoinTable({ signals, openTrades }: Props) {
                       <div className="flex flex-col gap-0.5 min-w-[80px]">
                         <span className={[
                           "px-2 py-0.5 rounded text-[9px] font-semibold border self-start",
-                          sig.decision === "long"  ? "bg-[#14532d]/20 text-[#22c55e] border-[#14532d]/40" :
-                          sig.decision === "short" ? "bg-[#7f1d1d]/20 text-[#ef4444] border-[#7f1d1d]/40" :
+                          sig.decision === "LONG"  ? "bg-[#14532d]/20 text-[#22c55e] border-[#14532d]/40" :
+                          sig.decision === "SHORT" ? "bg-[#7f1d1d]/20 text-[#ef4444] border-[#7f1d1d]/40" :
                                                      "bg-[#21262d] text-[#8b949e] border-[#30363d]",
                         ].join(" ")}>
                           {sig.decision.toUpperCase()} {sig.composite >= 0 ? "+" : ""}{sig.composite.toFixed(2)}

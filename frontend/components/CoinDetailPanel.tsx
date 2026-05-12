@@ -74,13 +74,13 @@ export function CoinDetailPanel({ coin, signal, onClose }: Props) {
       .catch(() => {})
   }, [coin])
 
-  const decision    = signal?.decision ?? "hold"
+  const decision    = signal?.decision ?? "HOLD"
   const composite   = signal?.composite ?? 0
-  const decisionBg  = decision === "long"  ? "bg-[#14532d]/30 text-[#22c55e] border-[#14532d]/50"
-                    : decision === "short" ? "bg-[#7f1d1d]/30 text-[#ef4444] border-[#7f1d1d]/50"
+  const decisionBg  = decision === "LONG"  ? "bg-[#14532d]/30 text-[#22c55e] border-[#14532d]/50"
+                    : decision === "SHORT" ? "bg-[#7f1d1d]/30 text-[#ef4444] border-[#7f1d1d]/50"
                     :                        "bg-[#1f2937]/60 text-[#8b949e] border-[#374151]/50"
-  const compositeColor = decision === "long"  ? "#22c55e"
-                       : decision === "short" ? "#ef4444"
+  const compositeColor = decision === "LONG"  ? "#22c55e"
+                       : decision === "SHORT" ? "#ef4444"
                        :                        "#8b949e"
 
   return (

@@ -85,7 +85,7 @@ class Orchestrator:
         self._api_errors: int = 0
         self._failed_orders: int = 0
 
-    def tick(self, signals: dict[str, tuple[float, str]], prices: dict[str, float]) -> list[dict]:
+    def tick(self, signals: dict[str, tuple[float, str]], prices: dict[str, float], agents: dict | None = None) -> list[dict]:
         actions = []
 
         exits = self.engine.check_exits(prices)
@@ -135,7 +135,7 @@ class Orchestrator:
                     spread_at_entry = spread_pct
 
                 side = 'long' if decision == 'LONG' else 'short'
-                atr_val = 0.0
+                atr_val = agents[coin].last_atr if (agents and coin in agents) else 0.0
                 trade_id = self.engine.open_position(
                     coin, side, price,
                     atr=atr_val,
