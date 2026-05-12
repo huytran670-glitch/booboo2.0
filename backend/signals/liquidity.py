@@ -39,9 +39,13 @@ class LiquidityFetcher:
 
     async def start(self) -> None:
         self._running = True
-        while self._running:
-            await self._refresh()
-            await asyncio.sleep(300)
+        try:
+            while self._running:
+                await self._refresh()
+                await asyncio.sleep(300)
+        except asyncio.CancelledError:
+            self._running = False
+            raise
 
     def stop(self) -> None:
         self._running = False
@@ -51,6 +55,6 @@ class LiquidityFetcher:
             try:
                 candles = await fetch_candles(coin, '5m', 20)
                 if candles:
-                    _liquidity_cache[coin] = _compute_from_candles(candles)
+                    liquidity_signal(coin, candles_5m=candles)
             except Exception as exc:
                 log.warning("liquidity fetch failed for %s: %s", coin, exc)

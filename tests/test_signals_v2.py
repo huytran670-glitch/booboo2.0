@@ -93,3 +93,11 @@ def test_liquidity_uses_cache_when_no_candles():
 def test_liquidity_cache_miss_returns_zero():
     score = liquidity_signal('UNKNOWN', {})
     assert score == 0.0
+
+def test_ema_empty_returns_zero():
+    assert _ema([], 10) == 0.0
+
+def test_ema_fewer_than_period_returns_mean():
+    prices = [10.0, 20.0, 30.0]
+    result = _ema(prices, 10)
+    assert abs(result - 20.0) < 1e-9

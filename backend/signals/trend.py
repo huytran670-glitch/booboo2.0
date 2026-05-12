@@ -7,9 +7,13 @@ _trend_cache: dict[str, float] = {}
 
 
 def _ema(prices: list[float], period: int) -> float:
+    if not prices:
+        return 0.0
+    if len(prices) < period:
+        return sum(prices) / len(prices)
+    ema = sum(prices[:period]) / period
     k = 2.0 / (period + 1)
-    ema = prices[0]
-    for p in prices[1:]:
+    for p in prices[period:]:
         ema = p * k + ema * (1 - k)
     return ema
 
@@ -29,8 +33,8 @@ def _compute_from_candles(candles_1h: list[dict]) -> float:
     if len(candles_1h) < 200:
         return 0.0
     closes = [c['close'] for c in candles_1h]
-    ema50  = _ema(closes[-200:], 50)
-    ema200 = _ema(closes[-200:], 200)
+    ema50  = _ema(closes, 50)
+    ema200 = _ema(closes, 200)
     price  = closes[-1]
     if price > ema200 and ema50 > ema200:
         return 1.0
@@ -46,9 +50,13 @@ class TrendFetcher:
 
     async def start(self) -> None:
         self._running = True
-        while self._running:
-            await self._refresh()
-            await asyncio.sleep(3600)
+        try:
+            while self._running:
+                await self._refresh()
+                await asyncio.sleep(3600)
+        except asyncio.CancelledError:
+            self._running = False
+            raise
 
     def stop(self) -> None:
         self._running = False
@@ -58,6 +66,6 @@ class TrendFetcher:
             try:
                 candles = await fetch_candles(coin, '1h', 210)
                 if candles:
-                    _trend_cache[coin] = _compute_from_candles(candles)
+                    trend_signal(coin, candles_1h=candles)
             except Exception as exc:
                 log.warning("trend fetch failed for %s: %s", coin, exc)
