@@ -37,8 +37,9 @@ export default function Dashboard() {
   const signalForSelected = signals.find(s => s.coin === selectedCoin) ?? null
 
   return (
-    <div className="p-4 max-w-[1600px] mx-auto">
+    <>
       <KillSwitchBanner />
+      <div className="p-4 max-w-[1600px] mx-auto">
       {/* Status banner */}
       {openCount > 0 ? (
         <div className="mb-3 px-4 py-2 rounded-lg border border-[#14532d]/50 bg-[#14532d]/20 text-[#22c55e] text-[11px] font-semibold flex items-center gap-2">
@@ -203,6 +204,7 @@ export default function Dashboard() {
           <CoinTable signals={signals} openTrades={portfolio?.open_trades ?? []} />
         </div>
       </div>
-    </div>
+      </div>
+    </>
   )
 }

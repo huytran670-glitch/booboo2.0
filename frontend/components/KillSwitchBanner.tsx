@@ -25,7 +25,7 @@ export default function KillSwitchBanner() {
   if (!ks?.blocked) return null
 
   return (
-    <div className="w-full bg-red-600 text-white text-center py-3 px-4 font-semibold text-sm z-50">
+    <div className="sticky top-0 w-full bg-red-600 text-white text-center py-3 px-4 font-semibold text-sm z-50">
       KILL SWITCH ACTIVE — {ks.reason}
       {ks.blocked_until && ` (until ${ks.blocked_until})`}
     </div>
