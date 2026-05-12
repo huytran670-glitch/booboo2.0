@@ -93,7 +93,7 @@ class Orchestrator:
             pnl = e.get('pnl', 0.0) or 0.0
             self._daily_pnl  += pnl
             self._weekly_pnl += pnl
-            if pnl <= 0:
+            if pnl < 0:
                 self._consec_losses += 1
             else:
                 self._consec_losses = 0
