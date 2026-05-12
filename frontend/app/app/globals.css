@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+:root {
+  --bg-primary:   #0d1117;
+  --bg-secondary: #161b22;
+  --border:       #21262d;
+  --text-primary: #e6edf3;
+  --text-muted:   #8b949e;
+  --accent:       #f59e0b;
+  --green:        #22c55e;
+  --red:          #ef4444;
+  --blue:         #3b82f6;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: -apple-system, 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; }
