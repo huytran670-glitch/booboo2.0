@@ -63,9 +63,13 @@ class DataFetcher:
 
     async def fetch_coins(self, session: aiohttp.ClientSession) -> list[str]:
         payload = {"type": "metaAndAssetCtxs"}
-        async with session.post(HL_API, json=payload, timeout=aiohttp.ClientTimeout(total=30)) as resp:
-            data = await resp.json()
-        coins = [asset['name'] for asset in data[0]['universe']]
+        try:
+            async with session.post(HL_API, json=payload, timeout=aiohttp.ClientTimeout(total=30)) as resp:
+                data = await resp.json()
+            coins = [asset['name'] for asset in data[0]['universe']]
+        except Exception as e:
+            log.error("Failed to fetch coins: %s", e)
+            return []
         conn  = self._conn()
         conn.executemany("INSERT OR IGNORE INTO bt_coins (name) VALUES (?)", [(c,) for c in coins])
         conn.commit()
@@ -81,14 +85,14 @@ class DataFetcher:
             log.debug("%s %s → %d candles", coin, interval, len(candles))
 
     async def _fetch_fng_raw(self, session: aiohttp.ClientSession = None) -> dict:
-        if session is None:
-            async with aiohttp.ClientSession() as s:
-                async with s.get(f"{FNG_API}?limit=180&format=json",
-                                 timeout=aiohttp.ClientTimeout(total=30)) as resp:
-                    return await resp.json()
-        async with session.get(f"{FNG_API}?limit=180&format=json",
-                               timeout=aiohttp.ClientTimeout(total=30)) as resp:
-            return await resp.json()
+        url = f"{FNG_API}?limit=180&format=json"
+        timeout = aiohttp.ClientTimeout(total=30)
+        if session is not None:
+            async with session.get(url, timeout=timeout) as resp:
+                return await resp.json()
+        async with aiohttp.ClientSession() as s:
+            async with s.get(url, timeout=timeout) as resp:
+                return await resp.json()
 
     async def fetch_fng(self, session: aiohttp.ClientSession = None) -> None:
         data = await self._fetch_fng_raw(session)
@@ -121,6 +125,7 @@ class DataFetcher:
         try:
             async with session.post(HL_API, json=payload, timeout=aiohttp.ClientTimeout(total=30)) as resp:
                 if resp.status != 200:
+                    log.warning("fundingHistory %s → %d", coin, resp.status)
                     return
                 data = await resp.json()
                 if data:
@@ -149,7 +154,7 @@ class DataFetcher:
         conn.execute("INSERT OR REPLACE INTO bt_run_meta VALUES (?,?)", ('candle_rows_5m', str(count)))
         conn.commit()
         conn.close()
-        print(f"Done. {coins_count} coins, {count} 5M candle rows.")
+        log.info("Done. %d coins, %d 5M candle rows.", coins_count, count)
 
 
 if __name__ == '__main__':
