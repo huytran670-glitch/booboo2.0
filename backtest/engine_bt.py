@@ -34,8 +34,8 @@ def _compute_stop_pct(atr: float, price: float) -> float:
 def _compute_atr(candles_5m: list[dict], current_idx: int) -> float:
     if current_idx < 14:
         return 0.0
-    window = candles_5m[current_idx - 14: current_idx]
-    ranges = [abs(window[i]['close'] - window[i - 1]['close']) for i in range(1, len(window))]
+    window = candles_5m[current_idx - 13: current_idx + 1]  # 14 candles inclusive
+    ranges = [c['high'] - c['low'] for c in window]
     return sum(ranges) / len(ranges) if ranges else 0.0
 
 

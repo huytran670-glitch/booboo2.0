@@ -28,7 +28,7 @@ def test_compute_atr_calculates_correctly():
         close = 100.0 if i % 2 == 0 else 102.0
         candles.append(_candle(i * 300000, close, close + 2, close - 2, close))
     atr = _compute_atr(candles, 14)
-    assert 1.5 < atr < 2.5
+    assert 3.5 < atr < 4.5
 
 def _make_engine(tmp_path):
     db_path = str(tmp_path / "test.db")
