@@ -20,6 +20,7 @@ TP1_CLOSE_PCT     =  0.40
 TP2_R             =  2.5
 TP2_CLOSE_PCT     =  0.30
 MAX_DAILY_LOSS    = -0.02
+MAX_WEEKLY_LOSS   = -0.06
 STOP_AFTER_LOSSES =  2
 
 
@@ -211,7 +212,7 @@ class BacktestEngine:
     def _kill_switch_triggered(self) -> bool:
         if self.daily_pnl / self.starting_balance <= MAX_DAILY_LOSS:
             return True
-        if self.weekly_pnl / self.starting_balance <= MAX_DAILY_LOSS * 3:
+        if self.weekly_pnl / self.starting_balance <= MAX_WEEKLY_LOSS:
             return True
         if self.consecutive_losses >= STOP_AFTER_LOSSES:
             return True
@@ -351,6 +352,7 @@ class BacktestEngine:
                 results.append(result)
             except Exception as e:
                 log.error("Error simulating %s: %s", coin, e)
+                results.append({'coin': coin, 'trades': 0, 'final_balance': self.starting_balance, 'error': str(e)})
         return results
 
 
