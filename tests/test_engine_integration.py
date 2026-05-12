@@ -32,21 +32,29 @@ def test_kill_switch_blocks_entry_after_daily_loss(tmp_path):
 
 def test_stop_loss_updates_consecutive_losses(tmp_path):
     engine, ks, orch, db = _setup(tmp_path)
+    # Open a position directly on the engine
     engine.open_position('BTC', 'long', price=50000.0, atr=500.0, equity=1000.0)
-    # stop = 49000
-    exits = engine.check_exits({'BTC': 49000.0})
-    for e in exits:
-        pnl = e.get('pnl', 0.0) or 0.0
-        if pnl < 0:
-            orch._consec_losses += 1
+    # Drive the stop-loss exit through orch.tick() — stop is at 49000
+    # No new signals, just prices that trigger the exit
+    actions = orch.tick({}, {'BTC': 49000.0})
+    # The tick should have closed the position and counted the loss
+    exits = [a for a in actions if a.get('exit_reason') == 'stop_loss']
+    assert len(exits) == 1
+    assert exits[0]['pnl'] < 0
     assert orch._consec_losses == 1
 
 def test_two_consecutive_losses_trigger_kill_switch(tmp_path):
     engine, ks, orch, db = _setup(tmp_path)
-    orch._consec_losses = 1
-    blocked = ks.update(daily_pnl_pct=-0.005, weekly_pnl_pct=-0.01,
-                        consecutive_losses=2, api_errors=0, failed_orders=0)
-    assert blocked is True
+    # First loss: open and stop out
+    engine.open_position('BTC', 'long', price=50000.0, atr=500.0, equity=1000.0)
+    orch.tick({}, {'BTC': 49000.0})  # stop at 49000
+    assert orch._consec_losses == 1
+    assert not ks.state()['blocked']  # 1 loss doesn't block
+    # Second loss: open again and stop out
+    engine.open_position('BTC', 'long', price=50000.0, atr=500.0, equity=engine.balance)
+    orch.tick({}, {'BTC': 49000.0})  # stop again
+    assert orch._consec_losses == 2
+    assert ks.state()['blocked'] is True
 
 def test_full_trade_lifecycle_pnl_credited_to_balance(tmp_path):
     engine, ks, orch, _ = _setup(tmp_path)
