@@ -89,3 +89,7 @@ def test_liquidity_uses_cache_when_no_candles():
     cache = {'BTC': -1.0}
     score = liquidity_signal('BTC', cache)
     assert score == -1.0
+
+def test_liquidity_cache_miss_returns_zero():
+    score = liquidity_signal('UNKNOWN', {})
+    assert score == 0.0
